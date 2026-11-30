@@ -30,6 +30,8 @@
       "Bash(git switch *)",
       "Bash(git checkout -b *)",
       "Bash(git pull *)",
+      "Bash(git fetch)",
+      "Bash(git fetch *)",
       "Bash(git branch -d *)",
       "Bash(git branch -m *)",
       "Bash(git reset)",
@@ -175,7 +177,15 @@
       "Bash(git commit * --am*)",
       "Bash(git commit *--no-veri*)",
       "Bash(git commit -n*)",
-      "Bash(git commit * -n*)"
+      "Bash(git commit * -n*)",
+      "Bash(git fetch *--upl*)",
+      "Bash(git fetch *:*)",
+      "Bash(git fetch *--st*)",
+      "Bash(git fetch *--prune-t*)",
+      "Bash(git fetch -P*)",
+      "Bash(git fetch * -P*)",
+      "Bash(git fetch -pP*)",
+      "Bash(git fetch * -pP*)"
     ],
     "disableBypassPermissionsMode": "disable"
   },
@@ -261,6 +271,9 @@
         "~/.netrc",
         "~/.docker/config.json",
         "~/Downloads"
+      ],
+      "allowWrite": [
+        "~/.cache/gh"
       ]
     },
     "enableWeakerNetworkIsolation": true,

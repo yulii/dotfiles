@@ -135,6 +135,31 @@ ask	git commit -n -m x
 ask	git commit -nm x
 ask	git commit -q -n -F -
 pass	git commit --no-edit
+
+# git fetch asks where it runs a local command (--upload-pack), writes a
+# local branch (a refspec with :, also from --stdin), or deletes tags that
+# exist only locally (--prune-tags with --prune). A tag has no reflog. A
+# URL has a : and asks too. Missed: joined short flags such as -qpP. The
+# other forms are allowed (allow.tsv)
+ask	git fetch --upload-pack=x origin
+ask	git fetch origin --upl=x
+ask	git fetch origin main:main
+ask	git fetch origin +main:topic
+ask	git fetch -q origin +refs/heads/*:refs/heads/*
+ask	git fetch origin --stdin
+ask	git fetch --st origin
+ask	git fetch --prune --prune-tags origin
+ask	git fetch origin --prune-t
+ask	git fetch -P origin
+ask	git fetch -p -P origin
+ask	git fetch -pP origin
+ask	git fetch origin -pP
+ask	git fetch https://github.com/o/r main
+pass	git fetch
+pass	git fetch origin
+pass	git fetch -p origin
+pass	git fetch --prune origin
+pass	git fetch origin main
 pass	git add a-file.md
 pass	git add -A
 pass	git add --all

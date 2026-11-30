@@ -35,6 +35,14 @@ allow	git add -A
 allow	git commit -m x
 allow	git commit -q -F -
 
+# git fetch updates remote-tracking refs. The forms that run a command,
+# write a local branch, or delete local tags ask (ask.tsv)
+allow	git fetch
+allow	git fetch origin
+allow	git fetch origin main
+allow	git fetch -q origin
+allow	git fetch --prune origin
+
 # gh reads of runs and checks
 allow	gh run view 1 --log-failed
 allow	gh pr checks 12
