@@ -30,6 +30,8 @@
       "Bash(git switch *)",
       "Bash(git checkout -b *)",
       "Bash(git pull *)",
+      "Bash(git fetch)",
+      "Bash(git fetch *)",
       "Bash(git branch -d *)",
       "Bash(git branch -m *)",
       "Bash(git reset)",
@@ -41,6 +43,8 @@
       "Bash(git stash show *)",
       "Bash(git stash pop *)",
       "Bash(git stash apply *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
       "Bash(echo *)",
       "Bash(printf *)",
       "Bash(sleep *)",
@@ -164,14 +168,28 @@
       "Bash(git rm -rf*)",
       "Bash(git rm * -rf*)",
       "Bash(git rm -qf*)",
-      "Bash(git rm * -qf*)"
+      "Bash(git rm * -qf*)",
+      "Bash(git add -f*)",
+      "Bash(git add * -f*)",
+      "Bash(git add --f*)",
+      "Bash(git add * --f*)",
+      "Bash(git commit --am*)",
+      "Bash(git commit * --am*)",
+      "Bash(git commit *--no-veri*)",
+      "Bash(git commit -n*)",
+      "Bash(git commit * -n*)",
+      "Bash(git fetch *--upl*)",
+      "Bash(git fetch *:*)",
+      "Bash(git fetch *--st*)",
+      "Bash(git fetch *--prune-t*)",
+      "Bash(git fetch -P*)",
+      "Bash(git fetch * -P*)",
+      "Bash(git fetch -pP*)",
+      "Bash(git fetch * -pP*)"
     ],
     "disableBypassPermissionsMode": "disable"
   },
   "deniedMcpServers": [],
-  "claudeMdExcludes": [
-    "/Users/*/Downloads/**"
-  ],
   "hooks": {
     "PreToolUse": [
       {
@@ -253,6 +271,9 @@
         "~/.netrc",
         "~/.docker/config.json",
         "~/Downloads"
+      ],
+      "allowWrite": [
+        "~/.cache/gh"
       ]
     },
     "enableWeakerNetworkIsolation": true,
@@ -272,8 +293,16 @@
       "gh repo set-default *"
     ]
   },
+  "tui": "fullscreen",
   "autoMemoryEnabled": false,
+  "claudeMdExcludes": [
+    "/Users/*/Downloads/**"
+  ],
   "theme": "dark",
   "agentPushNotifEnabled": true,
-  "tui": "fullscreen"
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "high"
+    }
+  }
 }
