@@ -169,9 +169,6 @@
     "disableBypassPermissionsMode": "disable"
   },
   "deniedMcpServers": [],
-  "claudeMdExcludes": [
-    "/Users/*/Downloads/**"
-  ],
   "hooks": {
     "PreToolUse": [
       {
@@ -272,8 +269,16 @@
       "gh repo set-default *"
     ]
   },
+  "tui": "fullscreen",
   "autoMemoryEnabled": false,
+  "claudeMdExcludes": [
+    "/Users/*/Downloads/**"
+  ],
   "theme": "dark",
   "agentPushNotifEnabled": true,
-  "tui": "fullscreen"
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "high"
+    }
+  }
 }
