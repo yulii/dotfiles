@@ -108,3 +108,35 @@ pass	git rm -q a.md
 pass	git rm --cached -r dir
 pass	git rm a-file.md
 pass	git rm -r a-file.md
+
+# git add -f stages ignored files such as .env, and git commit --amend
+# rewrites history; both ask. git takes a unique prefix of a long option,
+# such as --fo and --am, so the rules match it. The other forms are
+# allowed (allow.tsv). Missed: joined short flags such as -Af and -vf, and
+# a subcommand behind -C or other git options
+ask	git add -f .env
+ask	git add .env -f
+ask	git add -A -f
+ask	git add --force .env
+ask	git add . --force
+ask	git add --fo .env
+ask	git commit --amend
+ask	git commit -q --amend --no-edit
+ask	git commit --am
+# git commit --no-verify and -n skip the git-secrets pre-commit hook. The
+# PreToolUse hook scans the index before the command runs, so it misses a
+# file staged by git add in the same command. --no-veri is the shortest
+# prefix git takes; --no-ver is ambiguous with --no-verbose. Missed: -n
+# joined with other short flags, such as -an
+ask	git commit --no-verify -m x
+ask	git commit -m x --no-verify
+ask	git commit --no-veri -m x
+ask	git commit -n -m x
+ask	git commit -nm x
+ask	git commit -q -n -F -
+pass	git commit --no-edit
+pass	git add a-file.md
+pass	git add -A
+pass	git add --all
+pass	git commit -m x
+pass	git commit -q -F -

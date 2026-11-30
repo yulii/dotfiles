@@ -28,6 +28,13 @@ allow	git stash
 allow	git stash push -m x -- a.md
 allow	git stash pop
 
+# git add and git commit stay local. git add -f and --force, and git commit
+# --amend ask (ask.tsv). The PreToolUse hook scans the index on commit
+allow	git add a.md
+allow	git add -A
+allow	git commit -m x
+allow	git commit -q -F -
+
 # gh reads of runs and checks
 allow	gh run view 1 --log-failed
 allow	gh pr checks 12
