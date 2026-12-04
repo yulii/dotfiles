@@ -54,12 +54,22 @@ allow	sort -u
 allow	uniq -c
 allow	cut -f1
 allow	base64 -d
-# awk and sed can write files or run commands, xargs runs any command, and
-# uniq with operands writes the second one
+# awk can write files or run commands, xargs runs any command, and uniq with
+# operands writes the second one
 pass	awk '{print}'
-pass	sed -n 1p a.md
 pass	uniq a b
 pass	xargs rm
+
+# grep and sed. Plain forms are already read-only and go without a prompt; the
+# rule covers forms Claude Code cannot judge ($, <<<) and sed -i or w. Tested
+# on 2026-12-05: reads outside the working directory and of .env still ask, and
+# the sandbox refuses writes outside allowWrite. grep runs the bundled ugrep,
+# which hands --filter and the like to /usr/bin/grep; /usr/bin/sed has no e
+allow	grep -rn -e '^<<<<<<<' -e '^=======$' test/
+allow	grep -v -E "^\s+/|^$" a.md
+allow	sed -n 1p a.md
+allow	sed -n '/^# x/,$p' a.md
+allow	sed -i '' 's/a/b/' a.md
 
 # echo prints the status of the command before it.
 # Not checked here whether Claude Code's matcher takes $? as plain text

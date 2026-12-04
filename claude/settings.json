@@ -61,6 +61,8 @@
       "Bash(uniq -c)",
       "Bash(uniq -d)",
       "Bash(uniq -u)",
+      "Bash(grep *)",
+      "Bash(sed *)",
       "Bash(gh pr create *)",
       "Bash(gh pr view *)",
       "Bash(gh pr list *)",
