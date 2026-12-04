@@ -61,6 +61,7 @@
       "Bash(uniq -u)",
       "Bash(grep *)",
       "Bash(sed *)",
+      "Bash(sh /private/tmp/claude-*)",
       "Bash(gh pr create *)",
       "Bash(gh pr view *)",
       "Bash(gh pr list *)",
