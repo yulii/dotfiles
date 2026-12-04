@@ -91,6 +91,7 @@ ask	git rm -f a.md
 ask	git rm a.md -f
 ask	git rm -qf a.md
 ask	git rm --force a.md
+ask	git rm a.md --force
 ask	git rm -r -f dir
 ask	git rm -rf dir
 ask	git reset --hard
