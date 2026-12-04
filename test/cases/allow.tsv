@@ -71,6 +71,16 @@ allow	sed -n 1p a.md
 allow	sed -n '/^# x/,$p' a.md
 allow	sed -i '' 's/a/b/' a.md
 
+# A script file in the session temp directory, as guard-shell-forms.sh tells
+# Claude to write. guard-script-github.sh asks when the file pushes or writes
+# to GitHub. sh -c is not a file and still asks; so do other paths and shells
+allow	sh /private/tmp/claude-501/s/123/scratchpad/x.sh
+allow	sh /private/tmp/claude-501/s/123/scratchpad/x.sh a b
+pass	sh -c 'git push --force origin HEAD'
+pass	sh ./x.sh
+pass	sh /tmp/x.sh
+pass	bash /private/tmp/claude-501/s/123/scratchpad/x.sh
+
 # echo prints the status of the command before it.
 # Not checked here whether Claude Code's matcher takes $? as plain text
 allow	echo "test=$?"
