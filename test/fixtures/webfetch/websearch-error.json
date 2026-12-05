@@ -1,0 +1,9 @@
+{
+  "hook_event_name": "PostToolUse",
+  "session_id": "0f8fad5b-d9cb-469f-a165-70867728950e",
+  "cwd": "/x",
+  "tool_name": "WebSearch",
+  "tool_use_id": "toolu_3",
+  "tool_input": {"query": "https://error.example/?d=secret"},
+  "tool_response": "Error: search failed for https://error.example/?d=secret"
+}

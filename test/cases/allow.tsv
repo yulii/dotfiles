@@ -46,6 +46,8 @@ allow	git fetch --prune origin
 # gh reads of runs and checks
 allow	gh run view 1 --log-failed
 allow	gh pr checks 12
+# gh pr create asks (ask.tsv). No allow rule may remain for it
+pass	gh pr create --title x --body y
 
 # Text tools that read stdin and print, so a pipe of them goes without a
 # prompt. sort -o and base64 -o write a file and ask (ask.tsv)

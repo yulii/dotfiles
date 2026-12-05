@@ -1,0 +1,6 @@
+{
+  "hook_event_name": "UserPromptSubmit",
+  "session_id": "0f8fad5b-d9cb-469f-a165-70867728950e",
+  "cwd": "/x",
+  "prompt": "Read https://pasted.example/docs/page and https://pasted.example/end.\nhttps://pasted.example/jaを読んで (see [link](https://pasted.example/md)) <https://pasted.example/angle>\nhttps://pasted.example/kuten。（https://pasted.example/paren）\n\"https://pasted.example/quoted\" 'https://pasted.example/single'\nhttps://pasted.example/q?a=1&b=2,\nHTTP://WWW.Pasted.Example/Case/#frag\nhttps://pasted.example/wiki/Foo_(bar)"
+}

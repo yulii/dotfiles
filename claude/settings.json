@@ -2,27 +2,6 @@
   "permissions": {
     "allow": [
       "WebSearch",
-      "WebFetch(domain:code.claude.com)",
-      "WebFetch(domain:github.com)",
-      "WebFetch(domain:raw.githubusercontent.com)",
-      "WebFetch(domain:docs.github.com)",
-      "WebFetch(domain:github.blog)",
-      "WebFetch(domain:pkg.go.dev)",
-      "WebFetch(domain:www.rfc-editor.org)",
-      "WebFetch(domain:opentofu.org)",
-      "WebFetch(domain:developer.hashicorp.com)",
-      "WebFetch(domain:registry.terraform.io)",
-      "WebFetch(domain:golangci-lint.run)",
-      "WebFetch(domain:staticcheck.dev)",
-      "WebFetch(domain:staticcheck.io)",
-      "WebFetch(domain:go.dev)",
-      "WebFetch(domain:docs.sqlc.dev)",
-      "WebFetch(domain:docs.docker.com)",
-      "WebFetch(domain:hub.docker.com)",
-      "WebFetch(domain:biomejs.dev)",
-      "WebFetch(domain:cli.github.com)",
-      "WebFetch(domain:docs.cloud.google.com)",
-      "WebFetch(domain:firebase.google.com)",
       "Read(//private/tmp/claude-*/**)",
       "Read(//tmp/claude-*/**)",
       "Edit(//private/tmp/claude-*/**)",
@@ -62,7 +41,6 @@
       "Bash(grep *)",
       "Bash(sed *)",
       "Bash(sh /private/tmp/claude-*)",
-      "Bash(gh pr create *)",
       "Bash(gh pr view *)",
       "Bash(gh pr list *)",
       "Bash(gh pr diff *)",
@@ -89,6 +67,7 @@
       "Read(~/.docker/config.json)",
       "Read(~/Downloads/**)",
       "Edit(~/Downloads/**)",
+      "Edit(~/.claude/webfetch-provenance/**)",
       "Bash(osascript *)",
       "Bash(open *)",
       "Bash(git checkout)",
@@ -119,6 +98,7 @@
       "mcp__claude_ai_Claude_Docs"
     ],
     "ask": [
+      "Bash(gh pr create*)",
       "Bash(gh pr merge*)",
       "Bash(gh pr comment*)",
       "Bash(gh pr review*)",
@@ -222,6 +202,40 @@
             "type": "command",
             "command": "c=$(jq -r '.tool_input.command // \"\"'); printf '%s\\n' \"$c\" | tr ';|&' '\\n' | while IFS= read -r l; do l=\" $l\"; printf '%s' \"$l\" | grep -Eq '[[:space:]]gh[[:space:]]+api([[:space:]]|$)' || continue; m=$(printf '%s' \"$l\" | grep -Eo '[[:space:]](-X|--method)(=|[[:space:]]*)[A-Za-z]+' | sed -nE '$s/.*(-X|--method)(=|[[:space:]]*)//p' | tr '[:lower:]' '[:upper:]'); if [ -n \"$m\" ]; then [ \"$m\" = GET ] && continue; else printf '%s' \"$l\" | grep -Eq '[[:space:]](-[fF]|--field|--raw-field|--input)' || continue; fi; echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"ask\",\"permissionDecisionReason\":\"GitHub に書き込む gh api。-X GET 以外のメソッドか、-X GET なしの -f・-F・--input は POST になる。\"}}'; break; done; exit 0",
             "if": "Bash(gh *)",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "WebFetch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/webfetch-provenance.sh",
+            "timeout": 10,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "WebSearch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/webfetch-provenance.sh",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/webfetch-provenance.sh",
             "timeout": 10
           }
         ]

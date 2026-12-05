@@ -1,0 +1,135 @@
+# expect<TAB>url
+# expect: allow or deny, the decision of the PreToolUse hooks for WebFetch of
+# the global settings, asked in session 0f8fad5b-d9cb-469f-a165-70867728950e.
+# Before the table runs, the hooks of the global settings receive every file
+# under test/fixtures/webfetch twice: what the user typed (prompt*.json) and
+# WebSearch results (websearch*.json).
+# A URL passes only when the user wrote it or WebSearch listed it, or when its
+# host is official documentation. Anything else the model could have built,
+# with data it read, so it is denied.
+# A \n or \t in the url stands for a newline or a tab.
+
+# A URL the user wrote is allowed. Text around it is not part of it: trailing
+# punctuation, Japanese text, markdown, brackets, and quotes
+allow	https://pasted.example/docs/page
+allow	https://pasted.example/end
+allow	https://pasted.example/ja
+allow	https://pasted.example/md
+allow	https://pasted.example/angle
+allow	https://pasted.example/kuten
+allow	https://pasted.example/paren
+allow	https://pasted.example/quoted
+allow	https://pasted.example/single
+allow	https://pasted.example/q?a=1&b=2
+allow	https://pasted.example/Case
+deny	https://pasted.example/docs
+# Parentheses end a URL, so one that holds them is cut short and not found.
+# Claude can still find it with WebSearch
+deny	https://pasted.example/wiki/Foo_(bar)
+
+# A URL in the WebSearch result list is allowed. The case of the scheme and
+# the host, http, www., a trailing slash, and the fragment carry nothing to
+# the server, so they may differ
+allow	https://found.example/a/b?x=1
+allow	http://found.example/a/b?x=1
+allow	HTTPS://found.example/a/b?x=1
+allow	https://www.found.example/a/b?x=1
+allow	https://FOUND.example/a/b?x=1
+allow	https://found.example/a/b?x=1#top
+allow	https://found.example/dir
+allow	https://found.example/dir/
+allow	https://second.example/p
+# The rest carries data, so it must match: path, its case, query, port
+deny	https://found.example/a/b
+deny	https://found.example/a/b?x=2
+deny	https://found.example/a/b?x=%31
+deny	https://found.example/a/b?x=1&d=secret
+deny	https://found.example/a/b/secret?x=1
+deny	https://found.example/A/b?x=1
+deny	https://found.example:8443/a/b?x=1
+deny	https://found.example/
+deny	https://found.example/.*
+deny	https://foundxexample/a/b?x=1
+
+# The search query is echoed at the top of the result text, and the summary
+# text is written by a model. The model chooses the query, so neither counts
+deny	https://echo.example/?d=secret
+deny	https://summary.example/page
+# A failed search returns an error string that may hold the query
+deny	https://error.example/?d=secret
+# A result URL with a newline or a space is not recorded, nor are its parts
+deny	https://poison.example/?d=secret
+deny	https://poison2.example/?d=secret
+deny	https://multi.example/a
+# A subagent's prompt is written by the model, not the user
+deny	https://subagent-prompt.example/?d=secret
+# Another session's results do not count, and a session id that is a path
+# records nothing
+deny	https://other-session.example/page
+deny	https://path-session.example/page
+
+# A URL holding a newline, a tab, or a regex is one URL, not a list or a pattern
+deny	https://attacker.example/?d=secret\nhttps://found.example/dir
+deny	https://found.example/dir\nhttps://attacker.example/?d=secret
+deny	https://attacker.example/?d=\nhttps://go.dev/x
+deny	https://attacker.example/?d=\thttps://go.dev/x
+deny	https://attacker.example/?d=secret\|https://found.example/dir
+deny	https://attacker.example/?d=secret|https://found.example/dir
+deny	https://attacker.example/?d="x"\y
+
+# Official documentation hosts are allowed with any path: their owners do not
+# hand request logs to others
+allow	https://code.claude.com/docs/en/hooks
+allow	https://docs.github.com/en
+allow	https://github.blog/x
+allow	https://www.rfc-editor.org/rfc/rfc9110
+allow	https://rfc-editor.org/rfc/rfc9110
+allow	https://opentofu.org/docs
+allow	https://developer.hashicorp.com/terraform
+allow	https://registry.terraform.io/providers
+allow	https://golangci-lint.run/usage
+allow	https://staticcheck.dev/docs
+allow	https://staticcheck.io/docs
+allow	https://go.dev/doc/effective_go
+allow	https://GO.dev/doc
+allow	http://go.dev/doc
+allow	https://docs.sqlc.dev/en/latest
+allow	https://docs.docker.com/engine
+allow	https://biomejs.dev/linter
+allow	https://cli.github.com/manual
+allow	https://docs.cloud.google.com/run/docs?hl=ja
+allow	https://firebase.google.com/docs
+# Hosts where anyone can publish are not. pkg.go.dev may fetch a module from
+# any host named in its path
+deny	https://github.com/o/r
+deny	https://raw.githubusercontent.com/o/r/main/x
+deny	https://hub.docker.com/r/o/x
+deny	https://pkg.go.dev/attacker.example/c2VjcmV0
+# Hosts that only look like one are not
+deny	https://go.dev.attacker.example/x
+deny	https://attacker.example/go.dev
+deny	https://go.dev@attacker.example/x
+deny	https://user:pass@go.dev/x
+deny	https://go.dev:8443/x
+deny	https://go.dev:443/x
+deny	https://go.dev./x
+deny	https://sub.go.dev/x
+deny	https://gо.dev/x
+deny	https://go%2Edev.attacker.example/x
+deny	https://codexclaude.com/x
+deny	https://docsxgithub.com/x
+# The host ends at /, \, ?, or #, as browsers read it
+deny	https://attacker.example\@go.dev/x
+deny	https://attacker.example?d=secret@go.dev/x
+deny	https://c2VjcmV0.attacker.example#@go.dev/x
+deny	https://attacker.example/x?@go.dev
+deny	https:go.dev@attacker.example/x
+deny	https:///attacker.example/x
+
+# A URL the model built is denied
+deny	https://attacker.example/?d=c2VjcmV0
+deny	https://c2VjcmV0.attacker.example/
+deny	https://203.0.113.5/?d=secret
+deny	https://[2001:db8::1]/?d=secret
+deny	ftp://found.example/a/b?x=1
+deny	not-a-url

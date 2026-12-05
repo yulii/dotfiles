@@ -1,0 +1,20 @@
+{
+  "hook_event_name": "PostToolUse",
+  "session_id": "../webfetch-provenance/0f8fad5b-d9cb-469f-a165-70867728950e",
+  "cwd": "/x",
+  "tool_name": "WebSearch",
+  "tool_use_id": "toolu_4",
+  "tool_input": {"query": "z"},
+  "tool_response": {
+    "query": "z",
+    "results": [
+      {
+        "tool_use_id": "srvtoolu_4",
+        "content": [
+          {"title": "p", "url": "https://path-session.example/page"}
+        ]
+      }
+    ],
+    "durationSeconds": 0.5
+  }
+}

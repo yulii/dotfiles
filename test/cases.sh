@@ -105,6 +105,111 @@ done <<EOF
 $(cases test/cases/permission-log.tsv)
 EOF
 
+# WebFetch provenance: hand every file under test/fixtures/webfetch to the
+# hooks of the global settings for its event and tool, with HOME in the
+# scratch directory, twice: a later prompt must not drop earlier records.
+# Then ask the PreToolUse hooks for WebFetch about each URL of the table, in
+# session $wf_s, and keep the strictest decision.
+# The recording hooks must exit 0 and print nothing: UserPromptSubmit output
+# becomes context for Claude, and its exit 2 blocks the prompt. They must
+# write nowhere but the ledger directory.
+# The deciding hooks must exit 0 and name their event, and a deny must tell
+# Claude to use WebSearch, which is what Claude reads.
+wf_s=0f8fad5b-d9cb-469f-a165-70867728950e
+wf_dir="$work/home/.claude/webfetch-provenance"
+# event_hooks <event> <tool>: the commands of the event whose matcher is the
+# tool, or that have no matcher when the tool is empty.
+event_hooks() {
+  jq -r --arg e "$1" --arg t "$2" '.hooks[$e][]?
+    | select(if $t == "" then (.matcher // "") == "" else .matcher == $t end)
+    | .hooks[].command' claude/settings.json
+}
+# wf_decide <session> <url> [agent id]: allow, ask, deny, or pass when no hook
+# decides. Anything wrong with a hook's output wins over every decision. A \n
+# or \t in the url stands for a newline or a tab.
+wf_decide() {
+  got=pass
+  bad=
+  while IFS= read -r h; do
+    [ -n "$h" ] || continue
+    out=$(jq -n --arg s "$1" --arg u "$2" --arg a "${3:-}" '{hook_event_name: "PreToolUse",
+        session_id: $s, cwd: "/x", tool_name: "WebFetch", tool_use_id: "toolu_9",
+        tool_input: {url: ($u | gsub("\\\\n"; "\n") | gsub("\\\\t"; "\t")), prompt: "p"}}
+        + (if $a == "" then {} else {agent_id: $a, agent_type: "general-purpose"} end)' |
+      HOME="$work/home" sh -c "$h" 2>/dev/null
+      echo "exit=$?")
+    code=${out##*exit=}
+    d=$(printf '%s' "${out%exit=*}" | jq -r '.hookSpecificOutput // {}
+      | if .hookEventName != "PreToolUse" then "bad-event"
+        elif .permissionDecision == "deny" and ((.permissionDecisionReason // "") | contains("WebSearch") | not)
+          then "deny-without-reason"
+        else .permissionDecision // "none" end' 2>/dev/null) || d='bad-json'
+    [ "$code" = 0 ] || d="exit-$code"
+    case "$d:$got" in
+      :*) ;;
+      allow:pass) got=allow ;;
+      ask:pass | ask:allow) got=ask ;;
+      deny:*) got=deny ;;
+      allow:* | ask:*) ;;
+      *) bad=$d ;;
+    esac
+  done <<EOF
+$(event_hooks PreToolUse WebFetch)
+EOF
+  printf '%s' "${bad:-$got}"
+}
+wf_check() {
+  if [ "$2" = "$1" ]; then ok "webfetch-provenance $1: $3"; else ng "webfetch-provenance $1, got $2: $3"; fi
+}
+find "$work/home" | sort >"$work/before"
+for f in test/fixtures/webfetch/*.json test/fixtures/webfetch/*.json; do
+  e=$(jq -r '.hook_event_name' "$f")
+  t=$(jq -r '.tool_name // ""' "$f")
+  n=0
+  while IFS= read -r h; do
+    [ -n "$h" ] || continue
+    n=$((n + 1))
+    out=$(HOME="$work/home" sh -c "$h" <"$f" 2>&1; echo "exit=$?")
+    if [ "$out" != exit=0 ]; then ng "webfetch-provenance $e hook printed or failed: $out: $f"; fi
+  done <<EOF
+$(event_hooks "$e" "$t")
+EOF
+  if [ "$n" -gt 0 ]; then ok "webfetch-provenance $e hook ran: $f"; else ng "webfetch-provenance no $e hook for $t: $f"; fi
+done
+stray=$(find "$work/home" | sort | comm -13 "$work/before" - | grep -v "^$wf_dir\(/\|$\)" || true)
+if [ -z "$stray" ]; then ok "webfetch-provenance writes only under its directory"; else ng "webfetch-provenance wrote outside its directory: $stray"; fi
+while IFS="$tab" read -r expect url; do
+  wf_check "$expect" "$(wf_decide "$wf_s" "$url")" "$url"
+done <<EOF
+$(cases test/cases/webfetch-provenance.tsv)
+EOF
+# Subagents fetch with an agent id, and the same session's records hold there
+wf_check allow "$(wf_decide "$wf_s" 'https://found.example/a/b?x=1' a1)" 'subagent: https://found.example/a/b?x=1'
+wf_check deny "$(wf_decide "$wf_s" 'https://attacker.example/?d=secret' a1)" 'subagent: https://attacker.example/?d=secret'
+# A session id that is not a plain name reaches no ledger, even one that
+# resolves to the ledger of $wf_s, and a missing one denies too
+for s in "./$wf_s" ".//$wf_s" "../webfetch-provenance/$wf_s" "$wf_s/" '' '*' '.' '..'; do
+  wf_check deny "$(wf_decide "$s" 'https://found.example/a/b?x=1')" "found.example in session '$s'"
+done
+# An empty URL and a long one that was never recorded
+wf_check deny "$(wf_decide "$wf_s" '')" 'empty url'
+long="https://attacker.example/?d=$(head -c 9000 /dev/zero | tr '\0' a)"
+wf_check deny "$(wf_decide "$wf_s" "$long")" 'url of 9000 bytes'
+# A hook that fails or times out must block the fetch, not let it through
+# A hook narrowed by if may not run at all
+n=$(jq -r '[.hooks.PreToolUse[]? | select(.matcher == "WebFetch") | .hooks[]]
+  | "\(length) \([.[] | select(.onFailure != "block" or has("if"))] | length)"' claude/settings.json)
+case "$n" in
+  0\ *) ng "no PreToolUse hook for WebFetch" ;;
+  *\ 0) ok "WebFetch hooks block on failure and have no if" ;;
+  *) ng "WebFetch hooks without onFailure block, or with if: ${n#* }" ;;
+esac
+# The hooks decide every fetch. A WebFetch allow rule would also open its
+# domain to sandboxed Bash, and a bare one lets a fetch through when no hook
+# decides
+r=$(jq -r '[.permissions.allow[]? | select(startswith("WebFetch"))] | join(" ")' claude/settings.json)
+if [ -z "$r" ]; then ok "no WebFetch allow rule"; else ng "WebFetch allow rules: $r"; fi
+
 # Deny, ask, and allow: match each command against the Bash() rules of
 # permissions.deny, permissions.ask, or permissions.allow as shell globs.
 # As in the docs, a trailing " *" that is the rule's only wildcard also
