@@ -59,6 +59,52 @@ pass	gh api --method GET search/code -F q=x
 pass	gh api 'repos/o/r/contents/a.go?ref=v1' --jq .content | base64 -d | grep -f p
 pass	gh pr view 1 -F x
 
+# Every other gh that may write to GitHub asks. The sandbox auto-allows
+# commands that no rule names, and it holds the GitHub credentials, so
+# gh gist create would publish without a prompt. Reads pass: help, version,
+# search, status, completion, auth status without a token flag, and view,
+# list, status, diff, checks, watch, download, get. gh api is left to the hook
+# above. Quoted text and heredoc bodies are not read.
+# Missed: gh run by a script, xargs, or a variable such as $GH
+ask	gh gist create notes.txt
+ask	gh gist create --public notes.txt
+ask	gh release create v1
+ask	gh repo create x --public
+ask	gh secret set TOKEN
+ask	gh pr create --title x --body y
+ask	gh pr merge 1 --merge
+ask	gh issue comment 1 --body x
+ask	gh auth login
+ask	gh repo sync
+ask	ls && gh gist create f
+ask	echo x | gh gist create -
+ask	GH_REPO=o/r gh issue create --title x
+ask	cat f; gh label create x
+ask	echo $(gh gist create f)
+pass	gh pr view 1
+pass	gh pr list --state open
+pass	gh pr diff 1
+pass	gh pr checks 12 --watch
+pass	gh pr status
+pass	gh run view 1 --log
+pass	gh run watch 1
+pass	gh run download 1
+pass	gh run list --limit 1
+pass	gh issue view 1
+pass	gh repo view o/r
+pass	gh release view v1
+pass	gh workflow list
+pass	gh search repos x
+pass	gh auth status
+pass	gh status
+pass	gh --version
+pass	gh help
+pass	gh config get editor
+pass	git commit -m "gh gist create"
+pass	git commit -m 'gh release create v1'
+pass	git commit -F - <<'MSG'\ngh gist create f\nMSG
+pass	echo gh
+
 # Force-deleting or overwriting a branch asks; git branch -d is allowed
 ask	git branch -D topic
 ask	git branch -d -f topic
@@ -119,7 +165,7 @@ pass	git rev-parse --abbrev-ref HEAD && git status
 pass	git tag -a v1 -m "git switch main && git pull origin main"
 pass	git tag -a v1 -m 'run git stash; then git stash pop'
 pass	git tag -a v1 -F - <<'MSG'\nSubject\n\ngit switch main && git pull origin main\nMSG
-pass	gh pr create --title x --body "git pull origin main; git switch main"
+pass	gh issue list --search "git pull origin main; git switch main"
 pass	ls && echo git switch main
 pass	grep 'a|git switch' f
 

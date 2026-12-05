@@ -14,4 +14,5 @@ claude/hooks/guard-push.sh .claude/hooks/guard-push.sh
 claude/hooks/guard-excluded-chain.sh .claude/hooks/guard-excluded-chain.sh
 claude/hooks/guard-shell-forms.sh .claude/hooks/guard-shell-forms.sh
 claude/hooks/guard-script-github.sh .claude/hooks/guard-script-github.sh
+claude/hooks/guard-gh-write.sh .claude/hooks/guard-gh-write.sh
 claude/hooks/webfetch-provenance.sh .claude/hooks/webfetch-provenance.sh
