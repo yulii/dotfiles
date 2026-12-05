@@ -18,7 +18,10 @@ ask	gh issue create --title x --body y
 ask	gh issue edit 3 --add-label bug
 ask	gh issue comment 3 --body x
 ask	gh issue close 3
-pass	gh pr create --title x --body y
+# gh pr create can send any text to a repository named by -R, so it asks
+ask	gh pr create --title x --body y
+ask	gh pr create -R o/r --title x --body y
+ask	gh pr create
 pass	gh pr view 12
 pass	gh pr list --state merged
 pass	gh pr checks 12

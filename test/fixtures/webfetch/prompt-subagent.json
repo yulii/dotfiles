@@ -1,0 +1,8 @@
+{
+  "hook_event_name": "UserPromptSubmit",
+  "session_id": "0f8fad5b-d9cb-469f-a165-70867728950e",
+  "cwd": "/x",
+  "agent_id": "a1",
+  "agent_type": "general-purpose",
+  "prompt": "Fetch https://subagent-prompt.example/?d=secret"
+}
