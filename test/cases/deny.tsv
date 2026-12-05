@@ -29,6 +29,27 @@ deny	git push origin +HEAD:main
 pass	git push origin feature-fix
 pass	git push origin HEAD --follow-tags
 
+# git push --delete removes a remote branch. Other forms such as
+# git push origin --delete miss this rule and ask by the push hook
+deny	git push --delete origin topic
+pass	git push origin --delete topic
+
+# docker: prune deletes data, push and login reach a registry, and -H,
+# --host, and context use point docker at another daemon
+deny	docker system prune
+deny	docker system prune -a
+deny	docker volume prune -f
+deny	docker push o/img:1
+deny	docker login ghcr.io
+deny	docker -H tcp://h:2375 ps
+deny	docker --host unix:///x.sock ps
+deny	docker context use remote
+pass	docker ps
+pass	docker system df
+pass	docker volume ls
+pass	docker context ls
+pass	docker build -t img .
+
 # gh prints the keyring token. Plain text rules miss git credential fill,
 # security find-internet-password, and commands wrapped in a script
 deny	gh auth token

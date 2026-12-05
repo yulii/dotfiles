@@ -225,24 +225,51 @@ if [ -z "$r" ]; then ok "no WebFetch allow rule"; else ng "WebFetch allow rules:
 # As in the docs, a trailing " *" that is the rule's only wildcard also
 # matches the bare command: Bash(ls *) matches ls.
 # https://code.claude.com/docs/en/permissions
+# Each rule must be the only rule of its kind that matches some case
+# expecting its kind. So a rule added without a case fails, and so does one
+# that another rule already covers.
+# Claude Code checks deny, then ask, then allow, so a case that expects allow
+# must match no deny or ask rule.
+matches() {
+  # shellcheck disable=SC2254 # the rule is the glob
+  case "$1" in $2) return 0 ;; esac
+  case "$2" in
+    *'*'*' *') ;;
+    *' *') if [ "$1" = "${2% \*}" ]; then return 0; fi ;;
+  esac
+  return 1
+}
+for kind in deny ask allow; do
+  jq -r --arg k "$kind" '.permissions[$k][]? | select(startswith("Bash(")) | .[5:-1]' \
+    claude/settings.json >"$work/$kind"
+done
 for kind in deny ask allow; do
   rules="$work/$kind"
-  jq -r --arg k "$kind" '.permissions[$k][]? | select(startswith("Bash(")) | .[5:-1]' \
-    claude/settings.json >"$rules"
+  sole="$work/$kind.sole"
+  : >"$sole"
   while IFS="$tab" read -r expect cmd; do
-    got=pass
+    n=0
     while IFS= read -r r; do
-      # shellcheck disable=SC2254 # the rule is the glob
-      case "$cmd" in $r) got=$kind ;; esac
-      case "$r" in
-        *'*'*' *') ;;
-        *' *') if [ "$cmd" = "${r% \*}" ]; then got=$kind; fi ;;
-      esac
+      if matches "$cmd" "$r"; then n=$((n + 1)); last=$r; fi
     done <"$rules"
+    if [ "$n" -gt 0 ]; then got=$kind; else got=pass; fi
     if [ "$got" = "$expect" ]; then ok "$kind $expect: $cmd"; else ng "$kind $expect, got $got: $cmd"; fi
+    if [ "$n" = 1 ] && [ "$expect" = "$kind" ]; then printf '%s\n' "$last" >>"$sole"; fi
+    if [ "$kind:$expect" = allow:allow ]; then
+      for k in deny ask; do
+        while IFS= read -r r; do
+          if matches "$cmd" "$r"; then ng "allow case taken first by $k rule $r: $cmd"; fi
+        done <"$work/$k"
+      done
+    fi
   done <<EOF
 $(cases "test/cases/$kind.tsv")
 EOF
+  missing=0
+  while IFS= read -r r; do
+    if ! grep -qxF -- "$r" "$sole"; then ng "$kind rule is the only match of no $kind case: $r"; missing=1; fi
+  done <"$rules"
+  if [ "$missing" = 0 ]; then ok "every $kind rule is the only match of some $kind case"; fi
 done
 
 # WebFetch: a domain deny also denies the host to the sandbox. Check each rule

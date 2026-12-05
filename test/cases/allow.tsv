@@ -12,6 +12,11 @@ allow	git reset --soft main
 allow	git merge main --no-edit
 allow	git merge --abort
 allow	git branch -m old new
+allow	git branch -d topic
+allow	git switch main
+allow	git switch -c topic
+allow	git checkout -b topic
+allow	git pull origin main
 pass	git rebase main
 allow	git stash push
 pass	git cherry-pick 62ca1ec
@@ -22,6 +27,9 @@ pass	git remote add upstream https://github.com/o/r.git
 allow	git stash
 allow	git stash push -m x -- a.md
 allow	git stash pop
+allow	git stash apply stash@{0}
+allow	git stash list
+allow	git stash show -p stash@{0}
 
 # Commands that run inside the sandbox need no allow rule:
 # sandbox.autoAllowBashIfSandboxed runs them without a prompt. Tested on
