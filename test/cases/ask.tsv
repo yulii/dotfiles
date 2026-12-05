@@ -52,6 +52,8 @@ ask	git rm --force a.md
 ask	git rm a.md --force
 ask	git rm -r -f dir
 ask	git rm -rf dir
+ask	git rm -q -rf dir
+ask	git rm -r -qf dir
 ask	git reset --hard
 ask	git reset --hard HEAD~1
 ask	git reset HEAD~1 --hard
