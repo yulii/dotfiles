@@ -17,73 +17,30 @@ allow	git stash push
 pass	git cherry-pick 62ca1ec
 pass	git remote add upstream https://github.com/o/r.git
 
-# gh api reads without a prompt. The forms that can write ask (ask.tsv)
-allow	gh api repos/o/r
-allow	gh api 'repos/o/r/contents/a.go?ref=v1' --jq .content
-allow	gh api repos/o/r/commits/abc/check-runs
-
 # git stash runs outside the sandbox. push and pop keep the changes; drop and
 # clear ask (ask.tsv)
 allow	git stash
 allow	git stash push -m x -- a.md
 allow	git stash pop
 
-# git add and git commit stay local. git add -f and --force, and git commit
-# --amend ask (ask.tsv). The PreToolUse hook scans the index on commit
-allow	git add a.md
-allow	git add -A
-allow	git commit -m x
-allow	git commit -q -F -
-
-# git fetch updates remote-tracking refs. The forms that run a command,
-# write a local branch, or delete local tags ask (ask.tsv)
-allow	git fetch
-allow	git fetch origin
-allow	git fetch origin main
-allow	git fetch -q origin
-allow	git fetch --prune origin
-
-# gh reads of runs and checks
-allow	gh run view 1 --log-failed
-allow	gh pr checks 12
-# gh pr create asks (ask.tsv). No allow rule may remain for it
+# Commands that run inside the sandbox need no allow rule:
+# sandbox.autoAllowBashIfSandboxed runs them without a prompt. Tested on
+# 2026-12-05 with these rules removed: none of these forms asked. An allow
+# rule here would only hide which commands the sandbox decides. gh writes ask
+# by hooks (hooks.tsv)
+pass	gh api repos/o/r
+pass	gh pr checks 12
+pass	gh run view 1 --log-failed
 pass	gh pr create --title x --body y
-
-# Text tools that read stdin and print, so a pipe of them goes without a
-# prompt. sort -o and base64 -o write a file and ask (ask.tsv)
-allow	jq -r .name
-allow	sort -u
-allow	uniq -c
-allow	cut -f1
-allow	base64 -d
-# awk can write files or run commands, xargs runs any command, and uniq with
-# operands writes the second one
-pass	awk '{print}'
-pass	uniq a b
-pass	xargs rm
-
-# grep and sed. Plain forms are already read-only and go without a prompt; the
-# rule covers forms Claude Code cannot judge ($, <<<) and sed -i or w. Tested
-# on 2026-12-05: reads outside the working directory and of .env still ask, and
-# the sandbox refuses writes outside allowWrite. grep runs the bundled ugrep,
-# which hands --filter and the like to /usr/bin/grep; /usr/bin/sed has no e
-allow	grep -rn -e '^<<<<<<<' -e '^=======$' test/
-allow	grep -v -E "^\s+/|^$" a.md
-allow	sed -n 1p a.md
-allow	sed -n '/^# x/,$p' a.md
-allow	sed -i '' 's/a/b/' a.md
-
-# A script file in the session temp directory, as guard-shell-forms.sh tells
-# Claude to write. guard-script-github.sh asks when the file pushes or writes
-# to GitHub. sh -c is not a file and still asks; so do other paths and shells
-allow	sh /private/tmp/claude-501/s/123/scratchpad/x.sh
-allow	sh /private/tmp/claude-501/s/123/scratchpad/x.sh a b
-pass	sh -c 'git push --force origin HEAD'
-pass	sh ./x.sh
-pass	sh /tmp/x.sh
-pass	bash /private/tmp/claude-501/s/123/scratchpad/x.sh
-
-# echo prints the status of the command before it.
-# Not checked here whether Claude Code's matcher takes $? as plain text
-allow	echo "test=$?"
-allow	echo done
+pass	git add a.md
+pass	git commit -m x
+pass	git fetch origin
+pass	jq -r .name
+pass	sort -u
+pass	uniq -c
+pass	cut -f1
+pass	grep -n x a.md
+pass	sed -n 1p a.md
+pass	sh /private/tmp/claude-501/s/123/scratchpad/x.sh
+pass	echo done
+pass	make test

@@ -204,6 +204,16 @@ case "$n" in
   *\ 0) ok "WebFetch hooks block on failure and have no if" ;;
   *) ng "WebFetch hooks without onFailure block, or with if: ${n#* }" ;;
 esac
+# The gh hooks are the only guard against gh writes, since the sandbox
+# auto-allows commands that no rule names. They must block on failure and run
+# for every Bash call, since gh may stand after ; or &&
+n=$(jq -r '[.hooks.PreToolUse[]? | select(.matcher == "Bash") | .hooks[]
+  | select(.command | contains("guard-gh-write.sh") or contains("gh[[:space:]]+api"))]
+  | "\(length) \([.[] | select(.onFailure != "block" or has("if"))] | length)"' claude/settings.json)
+case "$n" in
+  "2 0") ok "gh hooks block on failure and have no if" ;;
+  *) ng "gh hooks: want 2 that block on failure without if, got (count, bad) $n" ;;
+esac
 # The hooks decide every fetch. A WebFetch allow rule would also open its
 # domain to sandboxed Bash, and a bare one lets a fetch through when no hook
 # decides
