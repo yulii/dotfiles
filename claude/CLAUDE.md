@@ -24,6 +24,11 @@
 
 - Present a plan, with the chosen approach and why, and get approval before creating, modifying, or deleting files
 - Confirm before starting when the judgment could go either way
+- Before asking the user anything, search for the answer yourself
+  - Facts: logs, transcripts (`~/.claude/projects/<project>/*.jsonl`), files, settings, command output; a permission prompt's command and `permissionDecision` are in the transcript
+  - Decisions: research precedents and similar cases (other implementations, docs, the web) and present them with the options
+  - Approvals: check whether instructions or skills already grant it
+- Ask only what remains: a decision still the user's, or a fact recorded nowhere you can read; say what you searched
 - Do not add what was not asked for (files, components, structure, terms); ask first
 - Do not launch or script local GUI apps (browsers, osascript) to verify output
 
