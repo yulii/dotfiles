@@ -77,6 +77,9 @@
       "Bash(git rm * -rf*)",
       "Bash(git rm -qf*)",
       "Bash(git rm * -qf*)",
+      "Bash(git worktree remove -f*)",
+      "Bash(git worktree remove * -f*)",
+      "Bash(git worktree remove *--f*)",
       "Bash(git add -f*)",
       "Bash(git add * -f*)",
       "Bash(git add *--f*)",
@@ -226,6 +229,7 @@
       "git reset *",
       "git branch *",
       "git remote *",
+      "git worktree remove *",
       "gh pr checkout *",
       "gh repo sync *",
       "gh repo set-default *"
