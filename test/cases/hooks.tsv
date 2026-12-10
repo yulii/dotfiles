@@ -156,6 +156,7 @@ deny	git stash list|cat
 deny	git status\ngit switch main
 deny	for b in a b; do git branch -m $b x$b; done
 deny	git switch main 2>&1 | cat
+deny	git worktree remove ../wt | cat
 pass	git switch main
 pass	git pull origin main 2>&1
 pass	git reset --soft main

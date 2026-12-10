@@ -21,6 +21,7 @@ pass	git rebase main
 allow	git stash push
 pass	git cherry-pick 62ca1ec
 pass	git remote add upstream https://github.com/o/r.git
+pass	git worktree remove ../wt
 
 # git stash runs outside the sandbox. push and pop keep the changes; drop and
 # clear ask (ask.tsv)

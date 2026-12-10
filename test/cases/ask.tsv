@@ -70,6 +70,17 @@ pass	git rm --cached -r dir
 pass	git rm a-file.md
 pass	git rm -r a-file.md
 
+# git worktree remove runs outside the sandbox with no allow rule (allow.tsv),
+# so it asks. Without --force it still deletes ignored files such as .env.
+# Forced removal asks even if an allow rule comes later. git takes a unique
+# prefix of --force, such as --fo, so the rules match it. Missed: a subcommand
+# behind -C or --git-dir
+ask	git worktree remove -f ../wt
+ask	git worktree remove ../wt -f
+ask	git worktree remove --force ../wt
+ask	git worktree remove --fo ../wt
+pass	git worktree remove ../wt
+
 # git add -f stages ignored files such as .env, and git commit --amend
 # rewrites history; both ask. git takes a unique prefix of a long option,
 # such as --fo and --am, so the rules match it. The other forms run in the
